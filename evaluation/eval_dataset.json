@@ -1,0 +1,101 @@
+{
+  "corpus": [
+    {
+      "doc_id": "eval-doc-01",
+      "filename": "transformer_architecture.pdf",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "The Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In contrast to recurrent models, the Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours."
+        },
+        {
+          "page_number": 2,
+          "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key. We compute the attention function on a set of queries simultaneously, packed together into a matrix Q."
+        },
+        {
+          "page_number": 3,
+          "text": "Multi-Head Attention allows the model to jointly attend to information from different representation subspaces at different positions. MultiHead(Q, K, V) = Concat(head_1, ..., head_h) W_O where head_i = Attention(Q W_i^Q, K W_i^K, V W_i^V). In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64."
+        },
+        {
+          "page_number": 4,
+          "text": "The computational complexity per layer of self-attention is O(n^2 * d), where n is the sequence length and d is the representation dimension. When the sequence length n is smaller than the representation dimension d, self-attention layers are faster than recurrent layers. To improve computational efficiency for tasks involving very long sequences, self-attention could be restricted to considering only a neighborhood of size r in the input sequence centered around the respective output position."
+        }
+      ]
+    },
+    {
+      "doc_id": "eval-doc-02",
+      "filename": "agentic_rag_systems.pdf",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "Traditional Retrieval-Augmented Generation (RAG) suffers from rigid single-turn retrieval where irrelevant or distracting documents lead to hallucinations. Agentic RAG introduces autonomous control loops using state graphs, allowing the system to grade the relevance of retrieved contexts, reformulate queries when initial evidence is lacking, and verify generated claims prior to presentation."
+        },
+        {
+          "page_number": 2,
+          "text": "The Relevance Grader acts as a semantic filter between vector search and generation. If context similarity scores are marginal or keyword coverage is poor, the agent loops into a Query Rewriting node. Bounded retry limits prevent infinite cycles, enforcing fallback handlers when the corpus lacks empirical support."
+        }
+      ]
+    },
+    {
+      "doc_id": "eval-doc-03",
+      "filename": "corporate_q3_financial_report.pdf",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "In the third quarter of fiscal year 2026, total consolidated revenue increased by 18.4% year-over-year to $4.82 billion, driven primarily by enterprise cloud migrations and AI platform subscriptions. Operating margin expanded by 210 basis points to 31.5% compared to 29.4% in the prior year period."
+        },
+        {
+          "page_number": 2,
+          "text": "Capital expenditures for Q3 were $640 million, dedicated to GPU cluster expansion and data center infrastructure. Free cash flow stood at $1.15 billion, demonstrating strong operational cash conversion."
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q1",
+      "question": "What is the computational complexity per layer of standard self-attention?",
+      "expected_doc": "transformer_architecture.pdf",
+      "expected_page": 4,
+      "expected_keywords": ["O(n^2 * d)", "computational complexity", "sequence length", "dimension"],
+      "reference_answer": "The computational complexity per layer of standard self-attention is O(n^2 * d), where n is the sequence length and d is the representation dimension.",
+      "is_answerable": true
+    },
+    {
+      "query_id": "q2",
+      "question": "How many parallel attention heads are employed in the Transformer model?",
+      "expected_doc": "transformer_architecture.pdf",
+      "expected_page": 3,
+      "expected_keywords": ["h = 8", "8 parallel attention", "heads", "d_k = 64"],
+      "reference_answer": "The model employs h = 8 parallel attention heads, with d_k = d_v = 64 for each head.",
+      "is_answerable": true
+    },
+    {
+      "query_id": "q3",
+      "question": "How does Agentic RAG differ from traditional single-turn RAG pipelines?",
+      "expected_doc": "agentic_rag_systems.pdf",
+      "expected_page": 1,
+      "expected_keywords": ["control loops", "relevance", "reformulate", "verify", "hallucinations"],
+      "reference_answer": "Unlike rigid single-turn RAG, Agentic RAG incorporates autonomous control loops to grade retrieval relevance, rewrite queries if evidence is insufficient, and verify generated claims to prevent hallucinations.",
+      "is_answerable": true
+    },
+    {
+      "query_id": "q4",
+      "question": "What was the total consolidated revenue and operating margin in Q3 fiscal year 2026?",
+      "expected_doc": "corporate_q3_financial_report.pdf",
+      "expected_page": 1,
+      "expected_keywords": ["$4.82 billion", "18.4%", "31.5%", "operating margin"],
+      "reference_answer": "In Q3 fiscal year 2026, total consolidated revenue grew 18.4% to $4.82 billion, and operating margin expanded to 31.5%.",
+      "is_answerable": true
+    },
+    {
+      "query_id": "q5",
+      "question": "What are the clinical trial results for drug candidate VX-880 in type 1 diabetes?",
+      "expected_doc": null,
+      "expected_page": null,
+      "expected_keywords": [],
+      "reference_answer": "I couldn't find sufficient supporting information in your uploaded documents. Please upload relevant material or refine your question.",
+      "is_answerable": false
+    }
+  ]
+}
