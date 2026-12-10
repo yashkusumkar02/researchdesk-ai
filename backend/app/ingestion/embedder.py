@@ -5,14 +5,17 @@ from app.core.config import settings
 
 class EmbeddingService:
     def __init__(self):
-        self.api_key = settings.OPENAI_API_KEY
-        self.model = settings.EMBEDDING_MODEL
+        self.api_key = settings.effective_api_key
+        self.model = settings.effective_embedding_model
         self._openai_client = None
 
-        if self.api_key and self.api_key.startswith("sk-"):
+        if self.api_key:
             try:
                 from openai import OpenAI
-                self._openai_client = OpenAI(api_key=self.api_key)
+                client_kwargs = {"api_key": self.api_key}
+                if settings.is_openrouter and settings.effective_base_url:
+                    client_kwargs["base_url"] = settings.effective_base_url
+                self._openai_client = OpenAI(**client_kwargs)
             except Exception:
                 self._openai_client = None
 

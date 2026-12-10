@@ -16,15 +16,23 @@ from app.ingestion.vector_store import vector_store
 from app.ingestion.embedder import embedding_service
 
 def _get_chat_model():
-    """Retrieve ChatOpenAI client if API key is present, else None."""
-    if settings.OPENAI_API_KEY and settings.OPENAI_API_KEY.startswith("sk-"):
+    """Retrieve ChatOpenAI client configured for OpenRouter or OpenAI if API key is present, else None."""
+    api_key = settings.effective_api_key
+    if api_key:
         try:
             from langchain_openai import ChatOpenAI
-            return ChatOpenAI(
-                model=settings.OPENAI_MODEL,
-                api_key=settings.OPENAI_API_KEY,
-                temperature=0.0
-            )
+            kwargs: Dict[str, Any] = {
+                "model": settings.effective_chat_model,
+                "api_key": api_key,
+                "temperature": 0.0,
+            }
+            if settings.is_openrouter:
+                kwargs["base_url"] = settings.effective_base_url
+                kwargs["default_headers"] = {
+                    "HTTP-Referer": settings.FRONTEND_URL,
+                    "X-Title": settings.PROJECT_NAME,
+                }
+            return ChatOpenAI(**kwargs)
         except Exception:
             return None
     return None

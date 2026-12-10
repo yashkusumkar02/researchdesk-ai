@@ -10,7 +10,8 @@ import {
   OverviewMetrics
 } from '../types';
 
-const API_BASE = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api`;
 
 class ApiClient {
   private getToken(): string | null {
@@ -191,7 +192,7 @@ class ApiClient {
 
   // Health
   async getHealth(): Promise<{ status: string; environment: string; version: string }> {
-    const res = await fetch('/health');
+    const res = await fetch(`${API_ORIGIN}/health`);
     return res.json();
   }
 }

@@ -30,10 +30,47 @@ class Settings(BaseSettings):
     QDRANT_API_KEY: Optional[str] = Field(default=None, env="QDRANT_API_KEY")
     QDRANT_COLLECTION_NAME: str = Field(default="researchdesk_chunks", env="QDRANT_COLLECTION_NAME")
 
-    # OpenAI API Configuration
+    # LLM & Embedding API Configuration (OpenRouter primary, OpenAI compatible)
+    OPENROUTER_API_KEY: Optional[str] = Field(default=None, env="OPENROUTER_API_KEY")
+    OPENROUTER_BASE_URL: str = Field(default="https://openrouter.ai/api/v1", env="OPENROUTER_BASE_URL")
+    OPENROUTER_MODEL: Optional[str] = Field(default=None, env="OPENROUTER_MODEL")
     OPENAI_API_KEY: Optional[str] = Field(default=None, env="OPENAI_API_KEY")
     OPENAI_MODEL: str = Field(default="gpt-4o-mini", env="OPENAI_MODEL")
     EMBEDDING_MODEL: str = Field(default="text-embedding-3-small", env="EMBEDDING_MODEL")
+
+    @property
+    def effective_api_key(self) -> Optional[str]:
+        if self.OPENROUTER_API_KEY and self.OPENROUTER_API_KEY.startswith("sk-"):
+            return self.OPENROUTER_API_KEY
+        if self.OPENAI_API_KEY and self.OPENAI_API_KEY.startswith("sk-"):
+            return self.OPENAI_API_KEY
+        return None
+
+    @property
+    def is_openrouter(self) -> bool:
+        if self.OPENROUTER_API_KEY and self.OPENROUTER_API_KEY.startswith("sk-"):
+            return True
+        if self.OPENAI_API_KEY and self.OPENAI_API_KEY.startswith("sk-or-"):
+            return True
+        return False
+
+    @property
+    def effective_base_url(self) -> Optional[str]:
+        return self.OPENROUTER_BASE_URL if self.is_openrouter else None
+
+    @property
+    def effective_chat_model(self) -> str:
+        model = self.OPENROUTER_MODEL or self.OPENAI_MODEL
+        if self.is_openrouter and "/" not in model:
+            return f"openai/{model}"
+        return model
+
+    @property
+    def effective_embedding_model(self) -> str:
+        model = self.EMBEDDING_MODEL
+        if self.is_openrouter and "/" not in model:
+            return f"openai/{model}"
+        return model
 
     # RAG Settings
     CHUNK_SIZE: int = Field(default=1000, env="CHUNK_SIZE")
